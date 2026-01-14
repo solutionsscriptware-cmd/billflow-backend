@@ -14,22 +14,40 @@ import bcrypt
 import jwt
 from contextlib import asynccontextmanager
 
+from pathlib import Path
+from dotenv import load_dotenv
+import os
+from motor.motor_asyncio import AsyncIOMotorClient
+from fastapi import FastAPI
+from fastapi.security import HTTPBearer
+from fastapi.routing import APIRouter
+
+# Load .env ONLY if it exists (local dev)
 ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+load_dotenv(ROOT_DIR / ".env")
 
 # MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+MONGO_URL = os.getenv("MONGO_URL")
+DB_NAME = os.getenv("DB_NAME")
+
+if not MONGO_URL:
+    raise RuntimeError("MONGO_URL is not set")
+
+if not DB_NAME:
+    raise RuntimeError("DB_NAME is not set")
+
+client = AsyncIOMotorClient(MONGO_URL)
+db = client[DB_NAME]
 
 # JWT Configuration
-SECRET_KEY = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+SECRET_KEY = os.getenv("JWT_SECRET", "CHANGE_THIS_IN_PRODUCTION")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
+
 
 # ============= MODELS =============
 class UserRegister(BaseModel):
