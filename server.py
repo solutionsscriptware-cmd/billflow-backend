@@ -705,13 +705,21 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
 # Include router
 app.include_router(api_router)
 
+from fastapi.middleware.cors import CORSMiddleware
+
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=[
+        "http://localhost:5173",
+        "http://192.168.10.54:5173",
+        "https://invzap-pwa.vercel.app",
+        "https://billflow-frontend.vercel.app",
+    ],
+    allow_credentials=False,   # ✅ MUST be False for JWT header auth
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["*"],       # ✅ allows Authorization header
 )
+
 
 logging.basicConfig(
     level=logging.INFO,
